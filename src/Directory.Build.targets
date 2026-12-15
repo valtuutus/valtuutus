@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0' and '$(ValtuutusRuntimeAsync)' == 'true' and '$(IsPackable)' != 'false'">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_PackBrowserWasmWithoutRuntimeAsync</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="_PackBrowserWasmWithoutRuntimeAsync">
+    <!-- NoBuild=false because publish.yml packs with no-build, which would skip this compile. -->
+    <MSBuild Projects="$(MSBuildProjectFullPath)"
+             Targets="Build"
+             Properties="TargetFramework=$(TargetFramework);ValtuutusRuntimeAsync=false;NoBuild=false;DebugType=embedded">
+      <Output TaskParameter="TargetOutputs" ItemName="_NoRuntimeAsyncAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_NoRuntimeAsyncAssembly)" PackagePath="runtimes/browser-wasm/lib/$(TargetFramework)/" />
+    </ItemGroup>
+  </Target>
+</Project>
