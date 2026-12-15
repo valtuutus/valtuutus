@@ -107,3 +107,28 @@ jobs:
           VALTUUTUS_AOT_POSTGRES: Host=localhost;Port=5432;Username=valtuutus;Password=Valtuutus123;Database=aot_smoke
           VALTUUTUS_AOT_MYSQL: Server=localhost;Port=3306;User Id=root;Password=Valtuutus123;Database=aot_smoke
           VALTUUTUS_AOT_SQLSERVER: Server=localhost,1433;User Id=sa;Password=Valtuutus123!;Database=master;TrustServerCertificate=true
+  wasm-smoke:
+    # Packs the libraries, publishes a browser-wasm app that restores them from the packed
+    # nupkgs, and runs it under Node. A net11.0 assembly built with runtime-async throws
+    # InvalidProgramException on Mono, so this fails if the package stops shipping its browser-wasm asset.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: |
+            11.x
+            10.x
+            9.x
+          include-prerelease: true
+      - name: Pack
+        run: |
+          for project in Lang Core Data Data.InMemory; do
+            dotnet pack src/Valtuutus.$project -c Release -o .feed -p:PackageVersion=0.0.0-ci.${{ github.run_number }}
+          done
+      - name: Publish
+        run: dotnet publish tests/Valtuutus.WasmSmoke -c Release -p:ValtuutusVersion=0.0.0-ci.${{ github.run_number }} -p:UseSystemResourceKeys=false -o wasm
+      - name: Run
+        run: node tests/Valtuutus.WasmSmoke/check-once.mjs wasm/wwwroot/_framework

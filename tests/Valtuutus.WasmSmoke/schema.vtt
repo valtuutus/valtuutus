@@ -1,0 +1,12 @@
+entity user {}
+
+entity organisation {
+    relation parent       @organisation;
+    relation user_manager @user;
+    attribute status      string;
+
+    permission manage_users  := user_manager or parent.manage_users;
+    permission manage_active := manage_users and isActive(status);
+}
+
+fn isActive(status string) => status == "active";
