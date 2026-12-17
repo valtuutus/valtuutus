@@ -488,3 +488,7 @@ $RECYCLE.BIN/
 
 # Global.json file
 global.json
+
+# Local feed and package cache of tests/Valtuutus.WasmSmoke
+.feed/
+.packages/
