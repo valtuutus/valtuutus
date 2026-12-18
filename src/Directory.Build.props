@@ -19,8 +19,17 @@
          (net7.0+) TargetFramework, e.g. Valtuutus.Lang/Valtuutus.Lang.SourceGen (netstandard2.0). -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+  <PropertyGroup>
+    <!-- Mono (browser-wasm) cannot run runtime-async IL. Pack builds net11.0 a second time with
+         this set to false and ships that copy under runtimes/browser-wasm (Directory.Build.targets). -->
+    <ValtuutusRuntimeAsync Condition="'$(ValtuutusRuntimeAsync)' == ''">true</ValtuutusRuntimeAsync>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0' and '$(ValtuutusRuntimeAsync)' == 'true'">
     <Features>runtime-async=on</Features>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ValtuutusRuntimeAsync)' == 'false'">
+    <OutputPath>bin\noasync\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\noasync\$(Configuration)\</IntermediateOutputPath>
   </PropertyGroup>
   <PropertyGroup>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
