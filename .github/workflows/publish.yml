@@ -12,9 +12,6 @@ on:
         description: Release notes to embed in the NuGet package
         required: false
 
-env:
-  NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-
 concurrency:
   group: publish-${{ github.event.release.tag_name || inputs.package_version }}
   cancel-in-progress: false
@@ -22,6 +19,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # lets this job request a short-lived OIDC token for NuGet Trusted Publishing
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -43,14 +42,14 @@ jobs:
           key: nuget-${{ hashFiles('Directory.Packages.props') }}
           path: ~/.nuget/packages
 
+      # Event fields reach each script as environment variables, which bash reads as data whatever
+      # they contain — release notes full of backticks and quotes included.
       - name: Resolve package version
         shell: bash
+        env:
+          RAW_VERSION: ${{ github.event.release.tag_name || inputs.package_version }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            VERSION="${{ github.event.release.tag_name }}"
-          else
-            VERSION="${{ inputs.package_version }}"
-          fi
+          VERSION="$RAW_VERSION"
 
           VERSION="${VERSION#v}"
 
@@ -64,12 +63,10 @@ jobs:
 
       - name: Generate ReleaseNotes.props
         shell: bash
+        env:
+          RELEASE_NOTES: ${{ github.event.release.body || inputs.package_release_notes }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            printf "%s" "${{ github.event.release.body }}" > release_notes.txt
-          else
-            printf "%s" "${{ inputs.package_release_notes }}" > release_notes.txt
-          fi
+          printf '%s' "$RELEASE_NOTES" > release_notes.txt
 
           {
             echo '<Project>'
@@ -115,8 +112,15 @@ jobs:
               -p:CustomAfterMicrosoftCommonProps="$(pwd)/ReleaseNotes.props"
           done
 
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push NuGet packages
-        if: env.NUGET_API_KEY != ''
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push ".artifacts/*.nupkg" \
             --api-key "$NUGET_API_KEY" \
@@ -124,7 +128,8 @@ jobs:
             --skip-duplicate
 
       - name: Push symbol packages
-        if: env.NUGET_API_KEY != ''
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push ".artifacts/*.snupkg" \
             --api-key "$NUGET_API_KEY" \
