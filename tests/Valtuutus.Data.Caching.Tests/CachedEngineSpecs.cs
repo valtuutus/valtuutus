@@ -6,6 +6,7 @@ using Valtuutus.Core.Engines.LookupSubject;
 using Valtuutus.Tests.Shared;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Valtuutus.Data.Caching.Tests;
 
@@ -16,7 +17,7 @@ public sealed class CachedEngineSpecs : IDisposable
 
     private static readonly CheckRequest Request = new("doc", "1", "view", "user", "alice");
 
-    private readonly FusionCache _cache = new(new FusionCacheOptions());
+    private readonly FusionCache _cache = new(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
 
     public void Dispose() => _cache.Dispose();
 

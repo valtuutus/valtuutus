@@ -17,7 +17,7 @@
         <PackageReference Include="PublicApiGenerator" />
         <PackageReference Include="Verify.Xunit" />
         <PackageReference Include="xunit" />
-        <PackageReference Include="ZiggyCreatures.FusionCache" />
+        <PackageReference Include="ZiggyCreatures.FusionCache.Locking.AsyncKeyed" />
     </ItemGroup>
 
     <ItemGroup>

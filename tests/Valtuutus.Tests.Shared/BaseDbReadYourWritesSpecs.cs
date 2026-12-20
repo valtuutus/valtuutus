@@ -11,6 +11,7 @@ using Valtuutus.Data;
 using Valtuutus.Data.Caching;
 using Valtuutus.Data.Db;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Valtuutus.Tests.Shared;
 
@@ -184,7 +185,7 @@ public abstract class BaseDbReadYourWritesSpecs : IAsyncLifetime
         if (settleTimeout is { } timeout) builder.Options.SettleTimeout = timeout;
         if (cached)
         {
-            services.AddSingleton<IFusionCache>(_ => new FusionCache(new FusionCacheOptions()));
+            services.AddSingleton<IFusionCache>(_ => new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker()));
             builder.AddCaching();
         }
         return services.BuildServiceProvider();

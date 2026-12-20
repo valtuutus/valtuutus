@@ -8,6 +8,7 @@ using Valtuutus.Data.InMemory;
 using Valtuutus.Tests.Shared;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Valtuutus.Data.Caching.Tests;
 
@@ -25,7 +26,7 @@ public sealed class CacheMetricsSpecs
     public async Task A_cached_call_is_measured_once_whether_the_cache_answers_or_not()
     {
         var services = new ServiceCollection();
-        services.AddFusionCache();
+        services.AddFusionCache().WithMemoryLocker(new AsyncKeyedMemoryLocker());
         services.AddValtuutusCore(Schema).AddInMemory().AddCaching();
         await using var sp = services.BuildServiceProvider();
         var written = await sp.GetRequiredService<IDataWriterProvider>()

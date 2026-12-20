@@ -15,6 +15,8 @@ using Valtuutus.Data.MySql;
 using Valtuutus.Data.Postgres;
 using Valtuutus.Data.SqlServer;
 using Valtuutus.Lang;
+using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 // Exercises the library the way a Native AOT app uses it and exits non-zero on any wrong answer.
 var failures = new List<string>();
@@ -26,7 +28,8 @@ void Expect<T>(string what, T actual, T expected)
 await using var schema = typeof(Program).Assembly.GetManifestResourceStream("Valtuutus.AotSmoke.schema.vtt")
     ?? throw new InvalidOperationException("schema.vtt is not embedded");
 var services = new ServiceCollection();
-services.AddFusionCache();
+using var memoryLocker = new AsyncKeyedMemoryLocker();
+services.AddFusionCache().WithMemoryLocker(memoryLocker);
 services.AddValtuutusCore(schema, SchemaFunctionsGen.All).AddInMemory().AddCaching();
 await using var provider = services.BuildServiceProvider();
 
