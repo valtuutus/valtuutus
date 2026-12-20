@@ -5,6 +5,7 @@ using Valtuutus.Core.Data;
 using Valtuutus.Core.Engines.Check;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Valtuutus.Data.Caching.Tests;
 
@@ -14,7 +15,7 @@ namespace Valtuutus.Data.Caching.Tests;
 /// </summary>
 public sealed class DataWrittenHookSpecs : IDisposable
 {
-    private readonly FusionCache _cache = new(new FusionCacheOptions());
+    private readonly FusionCache _cache = new(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
 
     public void Dispose() => _cache.Dispose();
 
@@ -64,7 +65,7 @@ public sealed class DataWrittenHookSpecs : IDisposable
 
         for (var round = 0; round < 50; round++)
         {
-            using var cache = new FusionCache(new FusionCacheOptions());
+            using var cache = new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
             using var start = new ManualResetEventSlim();
             var announcements = Enumerable.Reverse(tokens)
                 .Select(token => Task.Run(async () =>

@@ -5,6 +5,7 @@ using Valtuutus.Core.Engines.LookupEntity;
 using Valtuutus.Core.Engines.LookupSubject;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Valtuutus.Data.Caching.Tests;
 
@@ -15,7 +16,7 @@ public sealed class CacheKeySpecs : IDisposable
     private static readonly CheckRequest Check = new("household", "1", "remove_member", "user", "ana")
         { SnapToken = Token };
 
-    private readonly FusionCache _cache = new(new FusionCacheOptions());
+    private readonly FusionCache _cache = new(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
 
     // The requests' token is known to be settled, so their answers are cached.
     public CacheKeySpecs() => _cache.Set(Consts.LatestSnapTokenKey, Token);

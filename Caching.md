@@ -11,6 +11,9 @@ builder.Services.AddFusionCache()
     .WithSerializer(
         new FusionCacheSystemTextJsonSerializer()
         )
+    .WithMemoryLocker(
+        new AsyncKeyedMemoryLocker()
+        )
     .WithDistributedCache( // <--- To use redis as a distributed cache provider
         new RedisCache(new RedisCacheOptions()
         {
